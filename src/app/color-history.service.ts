@@ -5,10 +5,10 @@ import Color from 'color';
 @Injectable({ providedIn: 'root' })
 export class ColorHistoryService {
   /** The palette history. */
-  readonly history: Color[][] = [];
+  readonly history: Array<readonly Color[]> = [];
 
   /** Add a new palette to the history. */
-  add(c: Color[]) {
+  add(c: readonly Color[]) {
     this.history.splice(0, 0, c);
   }
 }

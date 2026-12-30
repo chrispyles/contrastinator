@@ -1,4 +1,9 @@
-import { Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 
 @Component({
   selector: 'github-logo',
@@ -19,6 +24,7 @@ import { Component, computed, input } from '@angular/core';
       />
     </svg>
   `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GitHubLogoComponent {
   readonly sizeRem = input(1.25);

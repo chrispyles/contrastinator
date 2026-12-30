@@ -3,15 +3,17 @@
 <div class="palette">
   @for (c of colors(); track c; let i = $index) {
     <div class="item-container">
-      <ng-container
-        *ngTemplateOutlet="addItemButton; context: { $implicit: i }"
-      ></ng-container>
+      @if (i > 0) {
+        <ng-container
+          *ngTemplateOutlet="addItemButton; context: { $implicit: i }"
+        ></ng-container>
+      }
       <app-palette-item
         [color]="c"
         [locked]="isLocked(i)"
         [showActions]="showActionsIndices.has(i)"
-        (colorChanged)="colorChanged($event, i)"
-        (lockChanged)="setLock($event, i)"
+        (colorChanged)="colorChanged(i, $event)"
+        (lockChanged)="setLock(i, $event)"
         (removed)="remove(i)"
         (moved)="move(i, $event)"
         (mouseover)="showActionsIndices.add(i)"
@@ -19,18 +21,15 @@
       ></app-palette-item>
     </div>
   }
-
-  <!-- TODO: position this one -->
-  <ng-container *ngTemplateOutlet="addItemButton"></ng-container>
 </div>
 
-@if (parserError) {
+@if (parseError()) {
   <p-dialog
     header="Failed to parse color"
     [modal]="true"
     [(visible)]="showParserErrorDialog"
   >
-    <p>{{ parserError }}</p>
+    <p data-test-id="parser-error">{{ parseError() }}</p>
   </p-dialog>
 }
 

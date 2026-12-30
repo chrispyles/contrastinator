@@ -1,6 +1,6 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import Color from 'color';
-import { contrast } from './lib/colors';
+import { contrast } from '../lib';
 
 /**
  * A service that organizes displaying color contrast information for colors across the palette
@@ -18,6 +18,8 @@ export class ContrastService {
 
   /** Mark a palette item's color as changed to the specified new color. */
   markChanged(oldColor: Color, newColor: Color) {
+    // TODO: this doesn't WAI if the same color appears twice in the palette;
+    // this should track by color index instead?
     if (oldColor.hex() !== this.color()?.hex()) return;
     this.setColor(newColor);
   }
@@ -40,7 +42,7 @@ export class ContrastService {
     return computed(() =>
       this.colorInternal() === undefined
         ? undefined
-        : contrast(this.colorInternal()!, c())
+        : contrast(this.colorInternal()!, c()),
     );
   }
 }

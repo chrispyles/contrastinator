@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import Color from 'color';
 
-import { contrast, textColor } from '../lib/colors';
+import { contrast, textColor } from '../../lib';
 
 /**
  * A component that renders a table displaying the color contrast for each pair in a set of colors.
@@ -24,7 +24,7 @@ export class ContrastChartComponent {
   readonly textColor = textColor;
 
   /** The colors to show in the chart. */
-  readonly colors = input.required<Color[]>();
+  readonly colors = input.required<readonly Color[]>();
 
   /** The colors for each row. (This is just the list of colors in reverse order.) */
   readonly rows = computed(() => [...this.colors()].reverse());

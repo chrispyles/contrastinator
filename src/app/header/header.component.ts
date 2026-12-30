@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   inject,
@@ -13,9 +14,9 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { TooltipModule } from 'primeng/tooltip';
 
 import { Router } from '@angular/router';
+import { encodeColors } from '../../lib';
 import { ColorHistoryService } from '../color-history.service';
 import { ContrastChartComponent } from '../contrast-chart/contrast-chart.component';
-import { encodeColors } from '../lib/colors';
 import { GitHubLogoComponent } from '../svgs/github-logo.component';
 
 /** The application header. */
@@ -32,24 +33,16 @@ import { GitHubLogoComponent } from '../svgs/github-logo.component';
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
-  host: {
-    // '[style.--_h1_background]': 'background()',
-  },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderComponent implements AfterViewInit {
-  readonly colors = input.required<Color[]>();
+  readonly colors = input.required<readonly Color[]>();
 
   /** Whether the color contrast chart dialog is currently open. */
   showContrastChart = false;
 
   /** Whether the history dropdown is currently open. */
   showHistory = false;
-
-  // readonly background = computed(() => {
-  //   const colorPercentage = 100 / this.colors().length;
-  //   const parts = this.colors().map((c, i) => `${c.hex()} ${colorPercentage * i}% ${colorPercentage * (i + 1)}%`).join(', ');
-  //   return `linear-gradient(90deg, ${parts})`;
-  // });
 
   readonly colorHistoryService = inject(ColorHistoryService);
   private readonly el = inject(ElementRef);
@@ -69,7 +62,7 @@ export class HeaderComponent implements AfterViewInit {
   }
 
   /** Update the router so that the app shows the specified colors. */
-  goTo(colors: Color[]) {
+  goTo(colors: readonly Color[]) {
     this.router.navigate([`/${encodeColors(colors)}`]);
   }
 }

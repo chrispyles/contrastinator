@@ -2,7 +2,7 @@ import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import Color from 'color';
 
-import { By } from '@angular/platform-browser';
+import { query, queryAll } from '../../testing';
 import { ContrastChartComponent } from './contrast-chart.component';
 
 describe('ContrastChartComponent', () => {
@@ -25,9 +25,9 @@ describe('ContrastChartComponent', () => {
   });
 
   it('shows a table containing the contrasts', () => {
-    expect(de.query(By.css('table'))).toBeDefined();
+    expect(query(de, 'table')).toBeTruthy();
 
-    const cells = de.queryAll(By.css('td, th'));
+    const cells = queryAll(de, 'td, th');
     expect(cells.map((c) => c.nativeElement.innerText)).toEqual([
       // row 1
       '',
@@ -56,12 +56,12 @@ describe('ContrastChartComponent', () => {
   });
 
   it('sets the background color of each th element', () => {
-    const ths = de.queryAll(By.css('th'));
+    const ths = queryAll(de, 'th');
     expect(
       ths.map((e) => {
         const bgc = e.nativeElement.style.backgroundColor;
         return bgc && new Color(bgc).hex();
-      }),
+      })
     ).toEqual([
       '',
       '#000000',

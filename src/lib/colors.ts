@@ -12,7 +12,7 @@ export function decodeColors(s: string): Color[] {
 }
 
 /** Encode a list of colors in the format expected by {@link decodeColors}. */
-export function encodeColors(cs: Color[]): string {
+export function encodeColors(cs: readonly Color[]): string {
   return cs.map((c) => c.hex().slice(1)).join('-');
 }
 
@@ -33,4 +33,13 @@ export function textColor(c: Color): string {
   const bc = BLACK.contrast(c);
   const wc = WHITE.contrast(c);
   return wc > bc ? WHITE.hex() : BLACK.hex();
+}
+
+/** Generate a random color. */
+export function randomColor(): Color {
+  return new Color({
+    r: Math.random() * 256,
+    g: Math.random() * 256,
+    b: Math.random() * 256,
+  });
 }

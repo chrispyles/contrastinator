@@ -17,10 +17,11 @@ import { ButtonModule } from 'primeng/button';
 import { ColorPickerModule } from 'primeng/colorpicker';
 import { TooltipModule } from 'primeng/tooltip';
 
+import { textColor } from '../../lib';
+import { ColorMove } from '../colors.service';
 import { ContrastService } from '../contrast.service';
-import { textColor } from '../lib/colors';
 
-export type ColorMove = 'left' | 'right';
+// TODO: refactor this into a component-service combo like palette
 
 /** A component that renders a single color in a color palette. */
 @Component({
@@ -51,7 +52,7 @@ export class PaletteItemComponent implements OnInit {
     () =>
       `This color's contrast against ${this.contrastService
         .color()
-        ?.hex()} is ${this.contrast()}.`
+        ?.hex()} is ${this.contrast()}.`,
   );
 
   /** A signal that updates this palette item's color when written to. */
@@ -59,7 +60,7 @@ export class PaletteItemComponent implements OnInit {
 
   /** The current color of this palette item. */
   readonly currentColor = computed(() =>
-    this.changeColor() ? new Color(this.changeColor()) : this.initialColor()
+    this.changeColor() ? new Color(this.changeColor()) : this.initialColor(),
   );
 
   /** Emits the new color of this palette item when it changes. */
@@ -163,8 +164,10 @@ export class PaletteItemComponent implements OnInit {
   }
 
   /** Toggle whether this palette item is locked. */
-  toggleLock() {
+  toggleLock(evt: Event) {
     this.lockChanged.emit(!this.locked());
+    // Un-focus the button element so that the next space bar press doesn't turn off the lock.
+    if (evt.target instanceof HTMLElement) evt.target.closest('button')?.blur();
   }
 
   /**

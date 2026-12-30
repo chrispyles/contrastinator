@@ -12,6 +12,7 @@
       pTooltip="Show palette history"
       tooltipPosition="left"
       (click)="history.toggle($event)"
+      data-test-id="history-button"
     >
       <i class="material-symbols">history</i>
     </p-button>
@@ -23,6 +24,7 @@
       pTooltip="Show contrast chart"
       tooltipPosition="left"
       (click)="showContrastChart = true"
+      data-test-id="contrast-button"
     >
       <i class="material-symbols">contrast</i>
     </p-button>
@@ -34,11 +36,12 @@
       pTooltip="Copy palette link"
       tooltipPosition="left"
       (click)="share()"
+      data-test-id="share-button"
     >
       <i class="material-symbols">share</i>
     </p-button>
 
-    <!-- Share button -->
+    <!-- GitHub button -->
     <a
       class="p-button p-button-icon-only p-button-rounded"
       icon="pi"
@@ -59,11 +62,7 @@
   <app-contrast-chart [colors]="colors()"></app-contrast-chart>
 </p-dialog>
 
-<p-overlayPanel
-  #history
-  (onShow)="showHistory = true"
-  (onHide)="showHistory = false"
->
+<p-overlayPanel #history (onShow)="showHistory = true" (onHide)="showHistory = false">
   @if (showHistory) {
     <div class="history-container">
       @for (cs of colorHistoryService.history; track cs) {
@@ -76,3 +75,8 @@
     </div>
   }
 </p-overlayPanel>
+
+
+<p-dialog header="Contrast" [(visible)]="showContrastChart" [modal]="true" [dismissableMask]="true">
+  <app-contrast-chart [colors]="colors()"></app-contrast-chart>
+</p-dialog>
