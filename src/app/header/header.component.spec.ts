@@ -6,7 +6,7 @@ import {
   flush,
   TestBed,
 } from '@angular/core/testing';
-import { FakeMatIconRegistry } from '@angular/material/icon/testing';
+import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import Color from 'color';
@@ -43,10 +43,9 @@ describe('HeaderComponent', () => {
     colorsService = jasmine.createSpyObj('ColorsService', ['goTo']);
 
     await TestBed.configureTestingModule({
-      imports: [HeaderComponent, NoopAnimationsModule],
+      imports: [HeaderComponent, MatIconTestingModule, NoopAnimationsModule],
       providers: [
         MatSnackBar,
-        FakeMatIconRegistry,
         { provide: ColorsService, useValue: colorsService },
         { provide: ColorHistoryService, useValue: colorHistoryService },
       ],

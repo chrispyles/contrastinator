@@ -33,24 +33,6 @@ body {
   font-family: "Noto Sans Mono", "Courier New", Courier, monospace;
 }
 
-.p-button {
-  border: none;
-  font-size: 0.75rem;
-
-  i {
-    font-size: 1.25rem;
-    font-style: normal;
-  }
-}
-
-.p-tooltip {
-  white-space: break-spaces;
-
-  .p-tooltip-text {
-    word-break: normal;
-  }
-}
-
 .mat-mdc-menu-panel {
   max-width: none !important;
 }

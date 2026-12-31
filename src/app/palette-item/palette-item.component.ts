@@ -25,8 +25,6 @@ import { ContrastService } from '../contrast.service';
 
 const NGX_COLORS_DISPLAY_CONFIG = Object.freeze({ palette: false });
 
-// TODO: refactor this into a component-service combo like palette
-
 /** A component that renders a single color in a color palette. */
 @Component({
   selector: 'app-palette-item',
@@ -50,6 +48,8 @@ const NGX_COLORS_DISPLAY_CONFIG = Object.freeze({ palette: false });
 export class PaletteItemComponent implements OnInit {
   readonly NGX_COLORS_DISPLAY_CONFIG = NGX_COLORS_DISPLAY_CONFIG;
 
+  readonly contrastService = inject(ContrastService);
+
   /** The initial color of this palette item. */
   readonly initialColor = input.required<Color>({ alias: 'color' });
 
@@ -58,22 +58,6 @@ export class PaletteItemComponent implements OnInit {
 
   /** Whether to show the action buttons on this palette item. */
   readonly showActions = input(false);
-
-  /** Text for the tooltip on the color contrast button. */
-  readonly contrastTooltipText = computed(
-    () =>
-      `This color's contrast against ${this.contrastService
-        .color()
-        ?.hex()} is ${this.contrast()}.`,
-  );
-
-  /** A signal that updates this palette item's color when written to. */
-  readonly changeColor = model<string | undefined>(undefined);
-
-  /** The current color of this palette item. */
-  readonly currentColor = computed(() =>
-    this.changeColor() ? new Color(this.changeColor()) : this.initialColor(),
-  );
 
   /** Emits the new color of this palette item when it changes. */
   readonly colorChanged = output<Color>();
@@ -87,19 +71,33 @@ export class PaletteItemComponent implements OnInit {
   /** Emits whether this color is locked when the user toggles the lock. */
   readonly lockChanged = output<boolean>();
 
-  /** The color to use for text against a background of the current color. */
-  readonly textColor = computed(() => textColor(this.currentColor()));
-
-  readonly contrastService = inject(ContrastService);
-
-  /** The contrast of this palette item's color against the current contrast color, if any. */
-  readonly contrast = this.contrastService.contrast(this.initialColor);
+  /** A signal that updates this palette item's color when written to. */
+  readonly changeColor = model<string | undefined>(undefined);
 
   /** Whether the hex code input element is showing. */
   readonly hexInput = signal(false);
 
   /** The hex code input element. */
   @ViewChild('hexInput') readonly hexInputEl?: ElementRef<HTMLInputElement>;
+
+  /** Text for the tooltip on the color contrast button. */
+  readonly contrastTooltipText = computed(
+    () =>
+      `This color's contrast against ${this.contrastService
+        .color()
+        ?.hex()} is ${this.contrast()}.`,
+  );
+
+  /** The current color of this palette item. */
+  readonly currentColor = computed(() =>
+    this.changeColor() ? new Color(this.changeColor()) : this.initialColor(),
+  );
+
+  /** The color to use for text against a background of the current color. */
+  readonly textColor = computed(() => textColor(this.currentColor()));
+
+  /** The contrast of this palette item's color against the current contrast color, if any. */
+  readonly contrast = this.contrastService.contrast(this.initialColor);
 
   constructor() {
     // When the hex input is opened, add an event listener to the body that closes it when the user

@@ -66,19 +66,6 @@ $line-height: 1.4;
   }
 }
 
-:host ::ng-deep {
-  .p-colorpicker-preview {
-    pointer-events: none;
-    position: absolute;
-    visibility: hidden;
-  }
-
-  .p-colorpicker-overlay-panel {
-    left: unset !important;
-    right: 52px;
-  }
-}
-
 .contrast-text {
   cursor: default;
   padding: 0.5rem;

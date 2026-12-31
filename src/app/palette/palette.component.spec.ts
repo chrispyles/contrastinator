@@ -8,6 +8,7 @@ import {
   TestBed,
 } from '@angular/core/testing';
 import { MatDialogHarness } from '@angular/material/dialog/testing';
+import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import Color from 'color';
@@ -60,7 +61,7 @@ describe('PaletteComponent', () => {
     );
 
     await TestBed.configureTestingModule({
-      imports: [PaletteComponent, NoopAnimationsModule],
+      imports: [PaletteComponent, MatIconTestingModule, NoopAnimationsModule],
       providers: [provideRouter(routes)],
     }).compileComponents();
 

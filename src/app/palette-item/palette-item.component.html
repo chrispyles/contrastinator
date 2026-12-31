@@ -14,7 +14,6 @@
 <div class="metadata" [matTooltip]="'Remove color'">
   <button
     mat-icon-button
-    class="no-back-p-button"
     (click)="delete()"
     data-test-id="remove-button"
   >
@@ -27,11 +26,11 @@
   <div>
     <button
       mat-icon-button
-      class="no-back-p-button"
       ngx-colors-trigger
       [display]="NGX_COLORS_DISPLAY_CONFIG"
       [(ngModel)]="changeColor"
       (close)="emitColor()"
+      data-test-id="color-picker-button"
     >
       <mat-icon>palette</mat-icon>
     </button>
@@ -42,8 +41,8 @@
 <div class="metadata" [matTooltip]="contrastButtonTooltipText">
   <button
     mat-icon-button
-    class="no-back-p-button"
     (click)="toggleAsContrastColor()"
+    data-test-id="contrast-color-button"
   >
     <mat-icon>contrast</mat-icon>
   </button>
@@ -53,18 +52,18 @@
 <div class="metadata">
   <button
     mat-icon-button
-    class="no-back-p-button"
     [matTooltip]="'Move left'"
     (click)="moveColor('left')"
+    data-test-id="move-left-button"
   >
     <mat-icon>arrow_back</mat-icon>
   </button>
 
   <button
     mat-icon-button
-    class="no-back-p-button"
     [matTooltip]="'Move right'"
     (click)="moveColor('right')"
+    data-test-id="move-right-button"
   >
     <mat-icon>arrow_forward</mat-icon>
   </button>
@@ -79,8 +78,8 @@
   <div>
     <button
       mat-icon-button
-      class="no-back-p-button"
       (click)="toggleLock($event)"
+      data-test-id="lock-button"
     >
       <mat-icon>{{ locked() ? "lock" : "lock_open_right" }}</mat-icon>
     </button>
@@ -91,7 +90,7 @@
 @if (contrast(); as contrast) {
   <div class="metadata show-always" [matTooltip]="contrastTooltipText()">
     <span class="material-symbols">contrast</span>
-    <span>{{ contrast }}</span>
+    <span data-test-id="contrast-text">{{ contrast }}</span>
   </div>
 }
 
@@ -104,10 +103,12 @@
     [value]="currentColor().hex()"
     pattern="#?[A-F0-9]{3}([A-F0-9]{3})?"
     (keydown)="onHexInputKeydown($event)"
+    data-test-id="hex-input"
   />
 } @else {
   <div
     class="metadata big mono show-always hex"
     (click)="hexInput.set(true)"
+    data-test-id="hex-text"
   >{{ currentColor().hex() }}</div>
 }

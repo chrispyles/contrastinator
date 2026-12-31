@@ -73,7 +73,10 @@ describe('ColorsService', () => {
       });
 
       describe('', () => {
-        beforeAll(() => (encodedColors = '00000'));
+        beforeAll(() => {
+          encodedColors = '00000';
+          spyOn(console, 'error'); // suppress the console.error call in the error handling
+        });
 
         afterAll(() => (encodedColors = undefined));
 
