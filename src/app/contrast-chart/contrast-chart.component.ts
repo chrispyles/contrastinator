@@ -12,12 +12,11 @@ import { contrast, textColor } from '../../lib';
  * A component that renders a table displaying the color contrast for each pair in a set of colors.
  */
 @Component({
-  selector: 'app-contrast-chart',
-  standalone: true,
-  imports: [],
-  templateUrl: './contrast-chart.component.html',
-  styleUrl: './contrast-chart.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-contrast-chart',
+    imports: [],
+    templateUrl: './contrast-chart.component.html',
+    styleUrl: './contrast-chart.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ContrastChartComponent {
   readonly Math = Math;

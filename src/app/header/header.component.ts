@@ -29,30 +29,29 @@ import { ContrastChartComponent } from '../contrast-chart/contrast-chart.compone
 
 /** The application header. */
 @Component({
-  selector: 'app-header',
-  standalone: true,
-  imports: [
-    ContrastChartComponent,
-    MatButtonModule,
-    MatDialogClose,
-    MatDialogContent,
-    MatDialogTitle,
-    MatIconModule,
-    MatMenuModule,
-    MatTooltip,
-  ],
-  templateUrl: './header.component.html',
-  styleUrl: './header.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: MAT_TOOLTIP_DEFAULT_OPTIONS,
-      useValue: {
-        position: 'left',
-        disableTooltipInteractivity: true, // hide immediately on mouseleave
-      },
-    },
-  ],
+    selector: 'app-header',
+    imports: [
+        ContrastChartComponent,
+        MatButtonModule,
+        MatDialogClose,
+        MatDialogContent,
+        MatDialogTitle,
+        MatIconModule,
+        MatMenuModule,
+        MatTooltip,
+    ],
+    templateUrl: './header.component.html',
+    styleUrl: './header.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        {
+            provide: MAT_TOOLTIP_DEFAULT_OPTIONS,
+            useValue: {
+                position: 'left',
+                disableTooltipInteractivity: true, // hide immediately on mouseleave
+            },
+        },
+    ]
 })
 export class HeaderComponent implements AfterViewInit {
   readonly colors = input.required<readonly Color[]>();

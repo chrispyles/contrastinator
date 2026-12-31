@@ -1,4 +1,4 @@
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,6 +9,7 @@ import {
   Signal,
   TemplateRef,
   viewChild,
+  DOCUMENT
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -22,23 +23,22 @@ import { PaletteItemComponent } from '../palette-item/palette-item.component';
 
 /** A component that renders a color palette. */
 @Component({
-  selector: 'app-palette',
-  standalone: true,
-  imports: [
-    CommonModule,
-    HeaderComponent,
-    MatButtonModule,
-    MatDialogModule,
-    MatIcon,
-    PaletteItemComponent,
-  ],
-  templateUrl: './palette.component.html',
-  styleUrl: './palette.component.scss',
-  providers: [ColorsService],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[style.--_num_palette_items]': 'colors().length',
-  },
+    selector: 'app-palette',
+    imports: [
+        CommonModule,
+        HeaderComponent,
+        MatButtonModule,
+        MatDialogModule,
+        MatIcon,
+        PaletteItemComponent,
+    ],
+    templateUrl: './palette.component.html',
+    styleUrl: './palette.component.scss',
+    providers: [ColorsService],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    host: {
+        '[style.--_num_palette_items]': 'colors().length',
+    }
 })
 export class PaletteComponent implements OnInit {
   private readonly colorsService = inject(ColorsService);

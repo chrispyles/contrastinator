@@ -1,8 +1,8 @@
-@import "../../vars";
-@import "../header/header.component";
+@use "../../vars" as *;
+@use "../header/header.component" as header;
 
 app-header {
-  height: $header-height;
+  height: header.$header-height;
 }
 
 .palette {

@@ -27,23 +27,22 @@ const NGX_COLORS_DISPLAY_CONFIG = Object.freeze({ palette: false });
 
 /** A component that renders a single color in a color palette. */
 @Component({
-  selector: 'app-palette-item',
-  standalone: true,
-  imports: [
-    FormsModule,
-    MatButtonModule,
-    MatIconModule,
-    MatTooltip,
-    NgxColorsTriggerDirective,
-  ],
-  templateUrl: './palette-item.component.html',
-  styleUrl: './palette-item.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[class.show-actions]': 'showActions()',
-    '[style.backgroundColor]': 'currentColor().hex()',
-    '[style.--_text_color]': 'textColor()',
-  },
+    selector: 'app-palette-item',
+    imports: [
+        FormsModule,
+        MatButtonModule,
+        MatIconModule,
+        MatTooltip,
+        NgxColorsTriggerDirective,
+    ],
+    templateUrl: './palette-item.component.html',
+    styleUrl: './palette-item.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    host: {
+        '[class.show-actions]': 'showActions()',
+        '[style.backgroundColor]': 'currentColor().hex()',
+        '[style.--_text_color]': 'textColor()',
+    }
 })
 export class PaletteItemComponent implements OnInit {
   readonly NGX_COLORS_DISPLAY_CONFIG = NGX_COLORS_DISPLAY_CONFIG;
