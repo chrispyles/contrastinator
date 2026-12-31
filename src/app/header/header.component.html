@@ -6,77 +6,67 @@
 
   <div class="buttons">
     <!-- History button -->
-    <p-button
-      icon="pi"
-      [rounded]="true"
-      pTooltip="Show palette history"
-      tooltipPosition="left"
-      (click)="history.toggle($event)"
+    <button
+      mat-icon-button
+      [matMenuTriggerFor]="history"
+      [matTooltip]="'Show palette history'"
       data-test-id="history-button"
     >
       <i class="material-symbols">history</i>
-    </p-button>
+    </button>
 
     <!-- Contrast button -->
-    <p-button
-      icon="pi"
-      [rounded]="true"
-      pTooltip="Show contrast chart"
-      tooltipPosition="left"
-      (click)="showContrastChart = true"
+    <button
+      mat-icon-button
+      [matTooltip]="'Show contrast chart'"
+      (click)="matDialog.open(contrastChart)"
       data-test-id="contrast-button"
     >
       <i class="material-symbols">contrast</i>
-    </p-button>
+    </button>
 
     <!-- Share button -->
-    <p-button
-      icon="pi"
-      [rounded]="true"
-      pTooltip="Copy palette link"
-      tooltipPosition="left"
+    <button
+      mat-icon-button
+      [matTooltip]="'Copy palette link'"
       (click)="share()"
       data-test-id="share-button"
     >
       <i class="material-symbols">share</i>
-    </p-button>
+    </button>
 
     <!-- GitHub button -->
     <a
-      class="p-button p-button-icon-only p-button-rounded"
-      icon="pi"
+      mat-icon-button
       href="https://github.com/chrispyles/contrastinator"
       target="_blank"
+      [matTooltip]="'View on GitHub'"
     >
-      <github-logo />
+      <mat-icon [svgIcon]="'github_logo'" />
     </a>
   </div>
 </header>
 
-<p-dialog
-  header="Contrast"
-  [(visible)]="showContrastChart"
-  [modal]="true"
-  [dismissableMask]="true"
->
-  <app-contrast-chart [colors]="colors()"></app-contrast-chart>
-</p-dialog>
+<ng-template #contrastChart>
+  <h1 mat-dialog-title>
+    <div>Contrast</div>
+    <button mat-icon-button mat-dialog-close>
+      <i class="material-symbols">close</i>
+    </button>
+  </h1>
+  <div mat-dialog-content>
+    <app-contrast-chart [colors]="colors()" />
+  </div>
+</ng-template>
 
-<p-overlayPanel #history (onShow)="showHistory = true" (onHide)="showHistory = false">
-  @if (showHistory) {
-    <div class="history-container">
-      @for (cs of colorHistoryService.history; track cs) {
-        <div class="history-item" role="button" (click)="goTo(cs)">
-          @for (c of cs; track c) {
-            <div [style.backgroundColor]="c.hex()"></div>
-          }
-        </div>
-      }
-    </div>
-  }
-</p-overlayPanel>
-
-
-<p-dialog header="Contrast" [(visible)]="showContrastChart" [modal]="true" [dismissableMask]="true">
-  <app-contrast-chart [colors]="colors()"></app-contrast-chart>
-</p-dialog>
+<mat-menu #history>
+  <ng-template matMenuContent>
+    @for (cs of colorHistoryService.history; track cs) {
+      <div mat-menu-item class="history-item" role="menuitem" (click)="goTo(cs)">
+        @for (c of cs; track c) {
+          <div class="history-item-color" [style.backgroundColor]="c.hex()"></div>
+        }
+      </div>
+    }
+  </ng-template>
+</mat-menu>

@@ -6,7 +6,7 @@
       @if (i > 0) {
         <ng-container
           *ngTemplateOutlet="addItemButton; context: { $implicit: i }"
-        ></ng-container>
+        />
       }
       <app-palette-item
         [color]="c"
@@ -23,25 +23,14 @@
   }
 </div>
 
-@if (parseError()) {
-  <p-dialog
-    header="Failed to parse color"
-    [modal]="true"
-    [(visible)]="showParserErrorDialog"
-  >
-    <p data-test-id="parser-error">{{ parseError() }}</p>
-  </p-dialog>
-}
+<ng-template #parseErrorDialog>
+  <p data-test-id="parser-error">{{ parseError() }}</p>
+</ng-template>
 
 <ng-template #addItemButton let-index>
   <div class="add-item-button">
-    <p-button
-      icon="pi"
-      [rounded]="true"
-      size="large"
-      (click)="addNewColor(index)"
-    >
-      <i class="material-symbols">add</i>
-    </p-button>
+    <button mat-fab (click)="addNewColor(index)">
+      <mat-icon>add</mat-icon>
+    </button>
   </div>
 </ng-template>

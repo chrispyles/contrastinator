@@ -7,11 +7,14 @@ import {
   inject,
   OnInit,
   Signal,
+  TemplateRef,
+  viewChild,
 } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import Color from 'color';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 
 import { ColorMove, ColorsService } from '../colors.service';
 import { HeaderComponent } from '../header/header.component';
@@ -22,10 +25,11 @@ import { PaletteItemComponent } from '../palette-item/palette-item.component';
   selector: 'app-palette',
   standalone: true,
   imports: [
-    ButtonModule,
     CommonModule,
-    DialogModule,
     HeaderComponent,
+    MatButtonModule,
+    MatDialogModule,
+    MatIcon,
     PaletteItemComponent,
   ],
   templateUrl: './palette.component.html',
@@ -39,7 +43,11 @@ import { PaletteItemComponent } from '../palette-item/palette-item.component';
 export class PaletteComponent implements OnInit {
   private readonly colorsService = inject(ColorsService);
   private readonly document = inject(DOCUMENT);
+  private readonly matDialog = inject(MatDialog);
   private readonly router = inject(Router);
+
+  readonly parseErrorDialog =
+    viewChild<TemplateRef<unknown>>('parseErrorDialog');
 
   /** Whether the parser error dialog is open. */
   showParserErrorDialog = false;
@@ -53,7 +61,12 @@ export class PaletteComponent implements OnInit {
   constructor() {
     effect(() => {
       const err = this.colorsService.error();
-      this.showParserErrorDialog = !!err;
+      const tmpl = this.parseErrorDialog();
+      if (err && tmpl) {
+        this.matDialog.open(tmpl);
+      } else {
+        this.matDialog.closeAll();
+      }
     });
   }
 

@@ -1,17 +1,23 @@
-import { DebugElement } from '@angular/core';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { DebugElement, TemplateRef } from '@angular/core';
 import {
   ComponentFixture,
   fakeAsync,
   flush,
   TestBed,
 } from '@angular/core/testing';
+import { FakeMatIconRegistry } from '@angular/material/icon/testing';
+import { MatMenuHarness } from '@angular/material/menu/testing';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import Color from 'color';
-import { MessageService } from 'primeng/api';
 
+import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
-import { query } from '../../testing';
+
+import { query, queryDialogElement } from '../../testing';
 import { ColorHistoryService } from '../color-history.service';
+import { ColorsService } from '../colors.service';
 import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
@@ -23,20 +29,25 @@ describe('HeaderComponent', () => {
 
   let fixture: ComponentFixture<HeaderComponent>;
   let de: DebugElement;
-  let pMessageServiceAddSpy: jasmine.Spy;
+  let colorsService: jasmine.SpyObj<Partial<ColorsService>>;
+  let matDialogOpenSpy: jasmine.Spy;
+  let matSnackBarOpenSpy: jasmine.Spy;
   let routerNavigateSpy: jasmine.Spy;
 
   beforeEach(async () => {
     const colorHistoryService = jasmine.createSpyObj(
       'ColorHistoryService',
       ['add'],
-      { history: colorHistory.map((a) => a.map((s) => new Color(s))) }
+      { history: colorHistory.map((a) => a.map((s) => new Color(s))) },
     );
+    colorsService = jasmine.createSpyObj('ColorsService', ['goTo']);
 
     await TestBed.configureTestingModule({
       imports: [HeaderComponent, NoopAnimationsModule],
       providers: [
-        MessageService,
+        MatSnackBar,
+        FakeMatIconRegistry,
+        { provide: ColorsService, useValue: colorsService },
         { provide: ColorHistoryService, useValue: colorHistoryService },
       ],
     }).compileComponents();
@@ -47,25 +58,23 @@ describe('HeaderComponent', () => {
 
     de = fixture.debugElement;
 
-    pMessageServiceAddSpy = spyOn(TestBed.inject(MessageService), 'add');
+    matDialogOpenSpy = spyOn(
+      TestBed.inject(MatDialog),
+      'open',
+    ).and.callThrough();
+    matSnackBarOpenSpy = spyOn(TestBed.inject(MatSnackBar), 'open');
     routerNavigateSpy = spyOn(TestBed.inject(Router), 'navigate');
   });
 
   const openHistoryPanel = () => {
     const btn = query(de, '[data-test-id="history-button"]');
     btn.nativeElement.click();
-    // Run two change detection cycles since it takes 1 to open the overlay panel
-    // and a second to render the history container.
-    fixture.detectChanges();
-    flush();
-    fixture.detectChanges();
-    flush();
   };
 
   describe('history button', () => {
     it('should open history panel', fakeAsync(() => {
       openHistoryPanel();
-      expect(query(de, '.history-container')).toBeTruthy();
+      expect(queryDialogElement('.history-item')).toBeTruthy();
     }));
   });
 
@@ -73,59 +82,59 @@ describe('HeaderComponent', () => {
     it('should render the color history', fakeAsync(() => {
       openHistoryPanel();
       const items = Array.from(
-        document.querySelectorAll('.p-overlaypanel-content .history-item')
+        document.querySelectorAll('[mat-menu-item].history-item'),
       );
-      expect(items.map((i) => i.children.length)).toEqual(
-        colorHistory.map((i) => i.length)
-      );
+      expect(
+        items.map((i) => i.querySelectorAll('.history-item-color').length),
+      ).toEqual(colorHistory.map((i) => i.length));
     }));
 
-    it('should set the background color on each history item', fakeAsync(() => {
-      openHistoryPanel();
-      document
-        .querySelectorAll<HTMLDivElement>('.history-container .history-item')[1]
-        .click();
-      flush();
-      expect(routerNavigateSpy).toHaveBeenCalledOnceWith([
-        '/' + colorHistory[1].map((s) => s.substring(1)).join('-'),
-      ]);
-    }));
-
-    it('should navigate to a palette when it is clicked', fakeAsync(() => {
+    it('should set the background color on each history item', async () => {
       openHistoryPanel();
       const items = Array.from(
         document.querySelectorAll<HTMLDivElement>(
-          '.p-overlaypanel-content .history-item'
-        )
+          '[mat-menu-item].history-item',
+        ),
       );
       expect(
         items.map((i) =>
-          Array.from(i.children).map((hi) =>
-            new Color((hi as HTMLDivElement).style.backgroundColor).hex()
-          )
-        )
+          Array.from(i.querySelectorAll('.history-item-color')).map((hi) =>
+            new Color((hi as HTMLDivElement).style.backgroundColor).hex(),
+          ),
+        ),
       ).toEqual(colorHistory);
-    }));
+    });
+
+    it('should update the ColorsService to a palette when it is clicked', async () => {
+      openHistoryPanel();
+      const loader = TestbedHarnessEnvironment.documentRootLoader(fixture);
+      const harness = await loader.getHarness(MatMenuHarness);
+      await (await harness.getItems())[1].click();
+      expect(colorsService.goTo).toHaveBeenCalledOnceWith(
+        colorHistory[1].map((c) => new Color(c)),
+      );
+    });
   });
 
   describe('contrast button', () => {
     it('should open the contrast dialog', fakeAsync(() => {
       const btn = query(de, '[data-test-id="contrast-button"]');
       btn.nativeElement.click();
-      fixture.detectChanges();
       flush();
-      expect(query(de, 'p-dialog').componentInstance.visible).toBe(true);
-      expect(query(de, 'p-dialog app-contrast-chart')).toBeTruthy();
-      expect(
-        query(de, 'app-contrast-chart').componentInstance.colors()
-      ).toEqual(fixture.componentInstance.colors());
+      expect(matDialogOpenSpy).toHaveBeenCalledOnceWith(
+        jasmine.any(TemplateRef),
+      );
+      const chart = queryDialogElement('app-contrast-chart');
+      expect(chart.componentInstance.colors()).toEqual(
+        fixture.componentInstance.colors(),
+      );
     }));
   });
 
   describe('share button', () => {
     it('should copy the current URL to the clipboard', fakeAsync(() => {
       const copySpy = spyOn(navigator.clipboard, 'writeText').and.returnValue(
-        Promise.resolve()
+        Promise.resolve(),
       );
       query(de, '[data-test-id="share-button"]').nativeElement.click();
       flush();
@@ -134,13 +143,13 @@ describe('HeaderComponent', () => {
 
     it('should show a confirmation message', fakeAsync(() => {
       const copySpy = spyOn(navigator.clipboard, 'writeText').and.returnValue(
-        Promise.resolve()
+        Promise.resolve(),
       );
       query(de, '[data-test-id="share-button"]').nativeElement.click();
       flush();
-      expect(pMessageServiceAddSpy).toHaveBeenCalledOnceWith({
-        summary: 'Link copied to clipboard',
-      });
+      expect(matSnackBarOpenSpy).toHaveBeenCalledOnceWith(
+        'Link copied to clipboard',
+      );
     }));
   });
 });

@@ -1,11 +1,7 @@
-@import "../../styles/black_p_button";
-
 $header-height: 4rem;
 $_padding: 0.5rem;
 
 :host {
-  @include black-p-button(#000000d0);
-
   background: #fff;
   display: block;
   height: calc(#{$header-height} - 2 * #{$_padding});
@@ -44,22 +40,35 @@ header {
   }
 }
 
-.history-container {
+// .history-container {
+//   display: flex;
+//   flex-direction: column;
+//   gap: 0.5rem;
+//   max-height: 30rem;
+//   overflow-y: scroll;
+//   width: 20rem;
+
+.history-item ::ng-deep .mat-mdc-menu-item-text {
+  // cursor: pointer;
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-height: 30rem;
-  overflow-y: scroll;
-  width: 20rem;
 
-  .history-item {
-    cursor: pointer;
-    display: flex;
+  .history-item-color {
+    // flex: 1 0 0;
+    width: 3rem;
+    height: 2rem;
+  }
+}
+// }
 
-    > div {
-      flex: 1 0 0;
-      height: 2rem;
-    }
+h1[mat-dialog-title] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 0.5em;
+
+  // IDK why but mat-dialog-title adds a ::before pseudo-element that screws up justify-content.
+  &::before {
+    display: none;
   }
 }
 

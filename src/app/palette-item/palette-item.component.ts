@@ -6,20 +6,24 @@ import {
   ElementRef,
   inject,
   input,
+  model,
   OnInit,
   output,
   signal,
   ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
 import Color from 'color';
-import { ButtonModule } from 'primeng/button';
-import { ColorPickerModule } from 'primeng/colorpicker';
-import { TooltipModule } from 'primeng/tooltip';
+import { NgxColorsTriggerDirective } from 'ngx-colors';
 
 import { textColor } from '../../lib';
 import { ColorMove } from '../colors.service';
 import { ContrastService } from '../contrast.service';
+
+const NGX_COLORS_DISPLAY_CONFIG = Object.freeze({ palette: false });
 
 // TODO: refactor this into a component-service combo like palette
 
@@ -27,7 +31,13 @@ import { ContrastService } from '../contrast.service';
 @Component({
   selector: 'app-palette-item',
   standalone: true,
-  imports: [ButtonModule, ColorPickerModule, FormsModule, TooltipModule],
+  imports: [
+    FormsModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTooltip,
+    NgxColorsTriggerDirective,
+  ],
   templateUrl: './palette-item.component.html',
   styleUrl: './palette-item.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +48,8 @@ import { ContrastService } from '../contrast.service';
   },
 })
 export class PaletteItemComponent implements OnInit {
+  readonly NGX_COLORS_DISPLAY_CONFIG = NGX_COLORS_DISPLAY_CONFIG;
+
   /** The initial color of this palette item. */
   readonly initialColor = input.required<Color>({ alias: 'color' });
 
@@ -56,7 +68,7 @@ export class PaletteItemComponent implements OnInit {
   );
 
   /** A signal that updates this palette item's color when written to. */
-  readonly changeColor = signal<string | undefined>(undefined);
+  readonly changeColor = model<string | undefined>(undefined);
 
   /** The current color of this palette item. */
   readonly currentColor = computed(() =>

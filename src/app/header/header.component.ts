@@ -6,34 +6,53 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import {
+  MatDialog,
+  MatDialogClose,
+  MatDialogContent,
+  MatDialogTitle,
+} from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import {
+  MAT_TOOLTIP_DEFAULT_OPTIONS,
+  MatTooltip,
+} from '@angular/material/tooltip';
 import Color from 'color';
-import { MessageService } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
-import { OverlayPanelModule } from 'primeng/overlaypanel';
-import { TooltipModule } from 'primeng/tooltip';
 
 import { Router } from '@angular/router';
-import { encodeColors } from '../../lib';
 import { ColorHistoryService } from '../color-history.service';
+import { ColorsService } from '../colors.service';
 import { ContrastChartComponent } from '../contrast-chart/contrast-chart.component';
-import { GitHubLogoComponent } from '../svgs/github-logo.component';
 
 /** The application header. */
 @Component({
   selector: 'app-header',
   standalone: true,
   imports: [
-    ButtonModule,
     ContrastChartComponent,
-    DialogModule,
-    GitHubLogoComponent,
-    OverlayPanelModule,
-    TooltipModule,
+    MatButtonModule,
+    MatDialogClose,
+    MatDialogContent,
+    MatDialogTitle,
+    MatIconModule,
+    MatMenuModule,
+    MatTooltip,
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    {
+      provide: MAT_TOOLTIP_DEFAULT_OPTIONS,
+      useValue: {
+        position: 'left',
+        disableTooltipInteractivity: true, // hide immediately on mouseleave
+      },
+    },
+  ],
 })
 export class HeaderComponent implements AfterViewInit {
   readonly colors = input.required<readonly Color[]>();
@@ -45,8 +64,10 @@ export class HeaderComponent implements AfterViewInit {
   showHistory = false;
 
   readonly colorHistoryService = inject(ColorHistoryService);
+  readonly matDialog = inject(MatDialog);
+  private readonly colorsService = inject(ColorsService);
   private readonly el = inject(ElementRef);
-  private readonly pMessageService = inject(MessageService);
+  private readonly matSnackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
 
   ngAfterViewInit(): void {
@@ -58,11 +79,11 @@ export class HeaderComponent implements AfterViewInit {
   /** Copy the URL of the current palette to the user's clipboard. */
   async share() {
     await navigator.clipboard.writeText(location.toString());
-    this.pMessageService.add({ summary: 'Link copied to clipboard' });
+    this.matSnackBar.open('Link copied to clipboard');
   }
 
   /** Update the router so that the app shows the specified colors. */
   goTo(colors: readonly Color[]) {
-    this.router.navigate([`/${encodeColors(colors)}`]);
+    this.colorsService.goTo(colors);
   }
 }

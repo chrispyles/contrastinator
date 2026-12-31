@@ -16,7 +16,12 @@ import { ContrastService } from './contrast.service';
 
 export type ColorMove = 'left' | 'right';
 
-/** A service for managing and manipulating the active set of colors in the palette. */
+/**
+ * A service for managing and manipulating the active set of colors in the palette.
+ *
+ * N.B. This can't be provided in the root injector because it injects ActivatedRoute, which needs
+ * to be injected from the route page component to get the route's params.
+ */
 @Injectable()
 export class ColorsService implements OnDestroy {
   /** The current set of colors in the palette. */
@@ -39,7 +44,7 @@ export class ColorsService implements OnDestroy {
     // Every time the list of colors changes, add a new entry to the color history.
     effect(() => this.colorHistoryService.add(this.colors()));
 
-    // Whenever the route is updated, update the colors signal.
+    // Initialize the colors and locks from the ActivatedRoute.
     this.activatedRoute.paramMap
       .pipe(first(), takeUntil(this.destroyed))
       .subscribe((paramMap) => {
@@ -78,9 +83,9 @@ export class ColorsService implements OnDestroy {
   }
 
   /** Update the palette to the provided set of colors. Does not update the locks. */
-  update(colors: Color[], locks: boolean[]) {
-    this.colorsInternal.set(colors);
-    this.locksInternal = locks;
+  update(colors: readonly Color[], locks: readonly boolean[]) {
+    this.colorsInternal.set(Array.from(colors));
+    this.locksInternal = Array.from(locks);
     this.router.navigate([`/${encodeColors(colors)}`]);
   }
 
@@ -145,6 +150,11 @@ export class ColorsService implements OnDestroy {
   /** Set whether the color at the specified index is locked. */
   setLock(index: number, locked: boolean) {
     this.locksInternal[index] = locked;
+  }
+
+  goTo(colors: readonly Color[]) {
+    const locks = new Array(colors.length).fill(false);
+    this.update(colors, locks);
   }
 }
 

@@ -3,7 +3,7 @@
     <div
       class="show-always contrast-text"
       [style.color]="contrastColor"
-      [pTooltip]="contrastTextTooltipText"
+      [matTooltip]="contrastTextTooltipText"
     >
       The brown fox jumps over the lazy dog.
     </div>
@@ -11,109 +11,85 @@
 }
 
 <!-- Remove color button -->
-<div class="metadata" pTooltip="Remove color">
-  <p-button
+<div class="metadata" [matTooltip]="'Remove color'">
+  <button
+    mat-icon-button
     class="no-back-p-button"
-    icon="pi"
-    [rounded]="true"
-    [text]="true"
     (click)="delete()"
     data-test-id="remove-button"
   >
-    <i class="material-symbols">close</i>
-  </p-button>
+    <mat-icon>close</mat-icon>
+  </button>
 </div>
 
 <!-- Color picker button -->
-<div class="metadata" pTooltip="Select a different color">
+<div class="metadata" [matTooltip]="'Select a different color'">
   <div>
-    <p-button
+    <button
+      mat-icon-button
       class="no-back-p-button"
-      icon="pi"
-      [rounded]="true"
-      [text]="true"
-      (click)="pcp.onInputClick()"
-    >
-      <i class="material-symbols">palette</i>
-    </p-button>
-
-    <p-colorPicker
-      #pcp
+      ngx-colors-trigger
+      [display]="NGX_COLORS_DISPLAY_CONFIG"
       [(ngModel)]="changeColor"
-      [baseZIndex]="10"
-      (onHide)="emitColor()"
-    ></p-colorPicker>
+      (close)="emitColor()"
+    >
+      <mat-icon>palette</mat-icon>
+    </button>
   </div>
 </div>
 
 <!-- Set contrast color button -->
-<div class="metadata" [pTooltip]="contrastButtonTooltipText">
-  <p-button
+<div class="metadata" [matTooltip]="contrastButtonTooltipText">
+  <button
+    mat-icon-button
     class="no-back-p-button"
-    icon="pi"
-    [rounded]="true"
-    [text]="true"
     (click)="toggleAsContrastColor()"
   >
-    <i class="material-symbols">contrast</i>
-  </p-button>
+    <mat-icon>contrast</mat-icon>
+  </button>
 </div>
 
 <!-- Move buttons -->
 <div class="metadata">
-  <!-- TODO: button tooltips? -->
-  <p-button
+  <button
+    mat-icon-button
     class="no-back-p-button"
-    icon="pi"
-    [rounded]="true"
-    [text]="true"
-    pTooltip="Move left"
+    [matTooltip]="'Move left'"
     (click)="moveColor('left')"
   >
-    <i class="material-symbols">arrow_back</i>
-  </p-button>
+    <mat-icon>arrow_back</mat-icon>
+  </button>
 
-  <p-button
+  <button
+    mat-icon-button
     class="no-back-p-button"
-    icon="pi"
-    [rounded]="true"
-    [text]="true"
-    pTooltip="Move right"
+    [matTooltip]="'Move right'"
     (click)="moveColor('right')"
   >
-    <i class="material-symbols">arrow_forward</i>
-  </p-button>
+    <mat-icon>arrow_forward</mat-icon>
+  </button>
 </div>
 
 <!-- Toggle lock button -->
 <div
   class="metadata"
   [class.show-always]="locked()"
-  [pTooltip]="lockButtonTooltipText"
+  [matTooltip]="lockButtonTooltipText"
 >
   <div>
-    <p-button
+    <button
+      mat-icon-button
       class="no-back-p-button"
-      icon="pi"
-      [rounded]="true"
-      [text]="true"
       (click)="toggleLock($event)"
     >
-      <i class="material-symbols">{{ locked() ? "lock" : "lock_open_right" }}</i>
-    </p-button>
-<!-- 
-    <p-colorPicker
-      #pcp
-      [(ngModel)]="changeColor"
-      [baseZIndex]="10"
-      (onHide)="emitColor()"
-    ></p-colorPicker> -->
+      <mat-icon>{{ locked() ? "lock" : "lock_open_right" }}</mat-icon>
+    </button>
   </div>
 </div>
 
 <!-- Contrast against contrast color -->
 @if (contrast(); as contrast) {
-  <div class="metadata show-always" [pTooltip]="contrastTooltipText()">
+  <div class="metadata show-always" [matTooltip]="contrastTooltipText()">
     <span class="material-symbols">contrast</span>
     <span>{{ contrast }}</span>
   </div>

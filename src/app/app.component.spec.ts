@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { MessageService } from 'primeng/api';
 
 import { AppComponent } from './app.component';
 
@@ -7,7 +6,6 @@ describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [MessageService],
     }).compileComponents();
   });
 

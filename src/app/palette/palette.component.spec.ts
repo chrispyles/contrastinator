@@ -1,4 +1,5 @@
 /// <reference types="karma-viewport" />
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { DebugElement, signal, WritableSignal } from '@angular/core';
 import {
   ComponentFixture,
@@ -6,10 +7,10 @@ import {
   flush,
   TestBed,
 } from '@angular/core/testing';
+import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import Color from 'color';
-import { MessageService } from 'primeng/api';
 
 import { query, queryAll } from '../../testing';
 import { routes } from '../app.routes';
@@ -60,7 +61,7 @@ describe('PaletteComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [PaletteComponent, NoopAnimationsModule],
-      providers: [MessageService, provideRouter(routes)],
+      providers: [provideRouter(routes)],
     }).compileComponents();
 
     TestBed.overrideProvider(ColorsService, { useValue: colorsServiceSpy });
@@ -190,14 +191,13 @@ describe('PaletteComponent', () => {
     });
   });
 
-  it('should render an error dialog if parsing the colors fails', () => {
+  it('should render an error dialog if parsing the colors fails', async () => {
     errorSignal.set('nope');
-    fixture.detectChanges();
-
-    expect(query(de, 'p-dialog')).toBeTruthy();
-    expect(
-      document.querySelector('[data-test-id="parser-error"]')?.textContent,
-    ).toBe('nope');
+    const loader = TestbedHarnessEnvironment.documentRootLoader(fixture);
+    const dialogs = await loader.getAllHarnesses(MatDialogHarness);
+    expect(dialogs.length).toBe(1);
+    const dialogEl = await dialogs[0].host();
+    expect(await dialogEl.text()).toBe('nope');
   });
 
   describe('viewport width', () => {

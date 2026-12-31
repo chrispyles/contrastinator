@@ -1,10 +1,5 @@
-@import "../../styles/black_p_button";
 @import "../../vars";
 @import "../header/header.component";
-
-:host {
-  @include black-p-button();
-}
 
 app-header {
   height: $header-height;
@@ -46,27 +41,25 @@ app-palette-item {
     width: 5rem;
   }
 
-  p-button {
+  button[mat-fab] {
     visibility: hidden;
     margin: 0 auto;
     opacity: 0;
-    transition: opacity 0.25s, visibility 0s;
+    transition:
+      opacity 0.25s,
+      visibility 0s;
+    background-color: #0009;
 
-    ::ng-deep button {
-      height: 4rem;
-      width: 4rem;
+    // ::ng-deep button {
+    height: 4rem;
+    width: 4rem;
 
-      @container #{$palette-item-container-name} (max-width: 200px) {
-        z-index: 10;
-      }
-    }
-
-    i {
-      font-size: 2rem;
+    @container #{$palette-item-container-name} (max-width: 200px) {
+      z-index: 10;
     }
   }
 
-  &:hover p-button {
+  &:hover button[mat-fab] {
     opacity: 1;
     visibility: visible;
   }
